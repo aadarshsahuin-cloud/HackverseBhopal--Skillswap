@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SkillSwap — Peer-to-Peer Student Learning &amp; Credit Economy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       AUTH SCREEN (SHOWN WHEN LOGGED OUT)
+       ========================================================= -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-container">
+      <div class="auth-hero">
+        <div class="brand-badge">
+          <span class="brand-logo">S</span>
+          <span>SkillSwap</span>
+          <span class="pill-tag">CAMPUS PEER ECONOMY</span>
+        </div>
+        <h1>Teach what you know. Spend credits to learn what you need.</h1>
+        <p class="auth-lead">
+          Connect across academic years and departments—CSE, ECE, Mechanical, Design, and Commerce. Earn credits by mentoring peers or sharing study guides, and spend credits on 1-on-1 sessions.
+        </p>
+
+        <div class="demo-accounts-box">
+          <div class="demo-box-header">
+            <strong>Quick Demo Sign-In</strong>
+            <span class="muted small-text">1-click switch (password: <code>password123</code>)</span>
+          </div>
+          <div id="demo-accounts-grid" class="demo-accounts-grid"></div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="auth-tab-login">Log In</button>
+          <button type="button" class="auth-tab" id="auth-tab-signup">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="stack-form">
+          <div class="field">
+            <label for="login-email">Campus Email</label>
+            <input type="email" id="login-email" required placeholder="aarav.cse@campus.edu" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In to SkillSwap</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" class="stack-form hidden">
+          <div class="field">
+            <label for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" required placeholder="Priya Sharma" />
+          </div>
+          <div class="field">
+            <label for="signup-email">Campus Email</label>
+            <input type="email" id="signup-email" required placeholder="priya.cse@campus.edu" />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="signup-year">Academic Year</label>
+              <select id="signup-year">
+                <option value="Year 1">Year 1</option>
+                <option value="Year 2">Year 2</option>
+                <option value="Year 3">Year 3</option>
+                <option value="Year 4+">Year 4+</option>
+                <option value="Postgrad">Postgrad</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="signup-branch">Branch / Dept</label>
+              <select id="signup-branch">
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Design">Design</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Civil">Civil</option>
+                <option value="Biotech">Biotech</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="signup-offered">Skills You Can Teach (comma-separated)</label>
+            <input type="text" id="signup-offered" placeholder="Python, Git, Calculus" />
+          </div>
+          <div class="field">
+            <label for="signup-wanted">Skills You Want to Learn</label>
+            <input type="text" id="signup-wanted" placeholder="React, Figma & UI/UX, SQL" />
+          </div>
+          <div class="field">
+            <label for="signup-password">Password (min 6 chars)</label>
+            <input type="password" id="signup-password" required minlength="6" placeholder="Create password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account (+30 Starter Credits)</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN WORKSPACE SHELL (SHOWN WHEN AUTHENTICATED)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-badge compact">
+          <span class="brand-logo">S</span>
+          <div>
+            <div class="brand-title">SkillSwap</div>
+            <div class="brand-sub">Peer Credit Network</div>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">◈</span> Dashboard
+          </button>
+          <button type="button" class="nav-item" data-view="communities">
+            <span class="nav-icon">⌘</span> Year &amp; Branch Hubs
+          </button>
+          <button type="button" class="nav-item" data-view="marketplace">
+            <span class="nav-icon">⇄</span> Skill Marketplace
+          </button>
+          <button type="button" class="nav-item" data-view="library">
+            <span class="nav-icon">▤</span> Student Library
+          </button>
+          <button type="button" class="nav-item" data-view="ledger">
+            <span class="nav-icon">◎</span> Credit Ledger
+          </button>
+          <button type="button" class="nav-item" data-view="rankings">
+            <span class="nav-icon">★</span> Leaderboard &amp; Ranks
+          </button>
+          <button type="button" class="nav-item" data-view="profile">
+            <span class="nav-icon">☺</span> Profile &amp; Peers
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-user-card">
+        <div class="user-chip-row">
+          <div class="avatar-circle" id="sidebar-avatar">A</div>
+          <div class="user-meta">
+            <strong id="sidebar-user-name">Student</strong>
+            <span id="sidebar-user-dept" class="muted small-text">CSE • Year 3</span>
+          </div>
+        </div>
+        <div class="credit-mini-pill">
+          <span>Available</span>
+          <strong class="mono" id="sidebar-credits">0 cr</strong>
+        </div>
+        <div class="rank-mini-pill" id="sidebar-rank-pill">
+          <span id="sidebar-rank-tier">✦ Campus Spark</span>
+          <strong class="mono" id="sidebar-rank-pos">#1</strong>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs btn-block" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Center Main Content -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-ghost btn-xs mobile-only" id="toggle-sidebar-btn">☰ Menu</button>
+          <h2 id="topbar-title">Dashboard</h2>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-ghost btn-xs" id="theme-toggle-btn" title="Toggle Midnight / Light Theme">☀️ Light</button>
+          <div class="rank-topbar-chip" id="topbar-rank-pill" title="Your Campus Rank &amp; Tier">
+            <span id="topbar-rank-icon">✦</span>
+            <span id="topbar-rank-label" class="mono">#1</span>
+          </div>
+          <div class="live-balance-chip" title="Available credits &amp; escrow holds">
+            <span class="dot-emerald"></span>
+            <span class="mono"><strong id="topbar-credits">0</strong> cr</span>
+            <span class="muted small-text mono" id="topbar-held">(0 held)</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-bot-btn">
+            🤖 Workflow Bot <span class="bot-badge-count" id="bot-alert-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="view-stage">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="app-view">
+          <div class="stats-grid">
+            <div class="stat-card accent">
+              <span class="stat-label">Available Credits</span>
+              <strong class="stat-value mono" id="dash-credits">0</strong>
+              <span class="stat-sub">Ready to spend on sessions &amp; guides</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Held in Escrow</span>
+              <strong class="stat-value mono" id="dash-held">0</strong>
+              <span class="stat-sub">Pending booked sessions</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Earned</span>
+              <strong class="stat-value mono positive" id="dash-earned">0</strong>
+              <span class="stat-sub">From mentoring &amp; library uploads</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Spent</span>
+              <strong class="stat-value mono" id="dash-spent">0</strong>
+              <span class="stat-sub">Invested in peer learning</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Recommended Peer Mentors (Bot Matched)</h3>
+                <button type="button" class="btn btn-ghost btn-xs" data-jump-view="marketplace">Open Marketplace →</button>
+              </div>
+              <div id="dash-matches-list" class="stack-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Upcoming Sessions &amp; Escrow</h3>
+                <button type="button" class="btn btn-ghost btn-xs" data-jump-view="marketplace">Manage All →</button>
+              </div>
+              <div id="dash-sessions-list" class="stack-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Unanswered Help Requests</h3>
+                <button type="button" class="btn btn-ghost btn-xs" data-jump-view="communities">Visit Communities →</button>
+              </div>
+              <div id="dash-requests-list" class="stack-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Recent Credit Activity</h3>
+                <button type="button" class="btn btn-ghost btn-xs" data-jump-view="ledger">Full Ledger →</button>
+              </div>
+              <div id="dash-tx-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: COMMUNITIES -->
+        <section id="view-communities" class="app-view hidden">
+          <div class="communities-layout">
+            <div class="panel channels-panel">
+              <div class="panel-header">
+                <h3>Spaces &amp; Channels</h3>
+                <button type="button" class="btn btn-ghost btn-xs" id="open-new-community-btn">+ New</button>
+              </div>
+              <div id="communities-list" class="channel-list"></div>
+            </div>
+
+            <div class="feed-column">
+              <div class="panel feed-toolbar">
+                <div class="toolbar-row">
+                  <div class="toolbar-filters">
+                    <select id="comm-type-filter" class="input-sm">
+                      <option value="All">All Post Types</option>
+                      <option value="help_request">Help Requests</option>
+                      <option value="discussion">Discussions</option>
+                      <option value="session_offer">Session Offers</option>
+                      <option value="resource_share">Resource Shares</option>
+                    </select>
+                    <input type="search" id="comm-search-input" class="input-sm" placeholder="Search discussions..." />
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="open-new-post-btn">+ New Post / Request</button>
+                </div>
+              </div>
+              <div id="community-posts-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SKILL MARKETPLACE & SESSIONS -->
+        <section id="view-marketplace" class="app-view hidden">
+          <div class="panel toolbar-panel">
+            <div class="toolbar-row">
+              <div class="toolbar-filters">
+                <select id="mkt-branch-filter" class="input-sm">
+                  <option value="All">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="ECE">ECE</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Design">Design</option>
+                  <option value="Commerce">Commerce</option>
+                </select>
+                <select id="mkt-year-filter" class="input-sm">
+                  <option value="All">All Years</option>
+                  <option value="Year 1">Year 1</option>
+                  <option value="Year 2">Year 2</option>
+                  <option value="Year 3">Year 3</option>
+                  <option value="Year 4+">Year 4+</option>
+                </select>
+                <input type="search" id="mkt-search-input" class="input-sm" placeholder="Search skill or mentor..." />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="open-new-listing-btn">+ Offer a Skill</button>
+            </div>
+          </div>
+
+          <div id="marketplace-grid" class="cards-grid"></div>
+
+          <div class="panel" style="margin-top: 1.5rem;">
+            <div class="panel-header">
+              <h3>Your Booked &amp; Mentoring Sessions</h3>
+              <span class="muted small-text">Complete sessions to release escrowed credits to the mentor</span>
+            </div>
+            <div id="sessions-table-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: STUDENT LIBRARY -->
+        <section id="view-library" class="app-view hidden">
+          <div class="panel toolbar-panel">
+            <div class="toolbar-row">
+              <div class="toolbar-filters">
+                <select id="lib-branch-filter" class="input-sm">
+                  <option value="All">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="ECE">ECE</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Design">Design</option>
+                  <option value="Commerce">Commerce</option>
+                </select>
+                <select id="lib-year-filter" class="input-sm">
+                  <option value="All">All Years</option>
+                  <option value="Year 1">Year 1</option>
+                  <option value="Year 2">Year 2</option>
+                  <option value="Year 3">Year 3</option>
+                  <option value="Year 4+">Year 4+</option>
+                </select>
+                <select id="lib-type-filter" class="input-sm">
+                  <option value="All">All Types</option>
+                  <option value="Notes">Notes</option>
+                  <option value="Cheat Sheet">Cheat Sheet</option>
+                  <option value="Project Template">Project Template</option>
+                  <option value="Past Paper">Past Paper</option>
+                  <option value="Curated Link">Curated Link</option>
+                </select>
+                <input type="search" id="lib-search-input" class="input-sm" placeholder="Search subject, tag, title..." />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="open-new-library-btn">+ Submit Resource (+10 cr)</button>
+            </div>
+          </div>
+
+          <div id="library-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- VIEW 5: CREDIT LEDGER -->
+        <section id="view-ledger" class="app-view hidden">
+          <div class="stats-grid">
+            <div class="stat-card accent">
+              <span class="stat-label">Available Balance</span>
+              <strong class="stat-value mono" id="ledger-credits">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Session Holds (Escrow)</span>
+              <strong class="stat-value mono" id="ledger-held">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Lifetime Earned</span>
+              <strong class="stat-value mono positive" id="ledger-earned">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Lifetime Spent</span>
+              <strong class="stat-value mono" id="ledger-spent">0</strong>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Transaction History</h3>
+              <select id="ledger-type-filter" class="input-sm">
+                <option value="All">All Transactions</option>
+                <option value="EARN">Earned (+)</option>
+                <option value="SPEND">Spent (-)</option>
+                <option value="HOLD">Escrow Holds</option>
+                <option value="RELEASE">Escrow Releases</option>
+                <option value="REFUND">Refunds</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Balance After</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5B: LEADERBOARD & RANKINGS -->
+        <section id="view-rankings" class="app-view hidden">
+          <div class="rank-hero-card" id="my-rank-banner">
+            <div class="rank-hero-left">
+              <span class="pill-tag" id="my-rank-tier-pill">✦ CAMPUS SPARK</span>
+              <h3 id="my-rank-heading">Your Campus Standing</h3>
+              <p class="muted small-text" id="my-rank-subtext">Earn SkillScore by teaching sessions, uploading notes, and solving peer requests.</p>
+              <div class="rank-badges-row" id="my-rank-badges"></div>
+            </div>
+            <div class="rank-hero-right">
+              <div class="rank-score-big mono" id="my-rank-points">0 XP</div>
+              <div class="rank-progress-wrap">
+                <div class="rank-progress-labels small-text">
+                  <span id="my-rank-next-label">Next Tier</span>
+                  <span class="mono" id="my-rank-pct">0%</span>
+                </div>
+                <div class="rank-progress-bar">
+                  <div class="rank-progress-fill" id="my-rank-progress-fill" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="podium-grid" id="rankings-podium"></div>
+
+          <div class="rankings-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Campus Leaderboard</h3>
+                <div class="toolbar-filters">
+                  <select id="rank-branch-filter" class="input-sm">
+                    <option value="All">All Branches</option>
+                    <option value="CSE">CSE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Design">Design</option>
+                    <option value="Commerce">Commerce</option>
+                  </select>
+                  <select id="rank-year-filter" class="input-sm">
+                    <option value="All">All Years</option>
+                    <option value="Year 1">Year 1</option>
+                    <option value="Year 2">Year 2</option>
+                    <option value="Year 3">Year 3</option>
+                    <option value="Year 4+">Year 4+</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Student</th>
+                      <th>Tier</th>
+                      <th>Taught</th>
+                      <th>Upvotes</th>
+                      <th>SkillScore</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankings-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Department Cup Standings</h3>
+              </div>
+              <div id="branch-standings-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: PROFILE & CAMPUS PEERS -->
+        <section id="view-profile" class="app-view hidden">
+          <div class="profile-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Your Student Profile</h3>
+              </div>
+              <form id="profile-edit-form" class="stack-form">
+                <div class="field">
+                  <label for="prof-name">Full Name</label>
+                  <input type="text" id="prof-name" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="prof-year">Academic Year</label>
+                    <select id="prof-year">
+                      <option value="Year 1">Year 1</option>
+                      <option value="Year 2">Year 2</option>
+                      <option value="Year 3">Year 3</option>
+                      <option value="Year 4+">Year 4+</option>
+                      <option value="Postgrad">Postgrad</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="prof-branch">Branch / Department</label>
+                    <select id="prof-branch">
+                      <option value="CSE">CSE</option>
+                      <option value="ECE">ECE</option>
+                      <option value="Mechanical">Mechanical</option>
+                      <option value="Design">Design</option>
+                      <option value="Commerce">Commerce</option>
+                      <option value="Civil">Civil</option>
+                      <option value="Biotech">Biotech</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="prof-bio">Bio</label>
+                  <textarea id="prof-bio" rows="3"></textarea>
+                </div>
+                <div class="field">
+                  <label for="prof-offered">Skills Offered (comma-separated)</label>
+                  <input type="text" id="prof-offered" />
+                </div>
+                <div class="field">
+                  <label for="prof-wanted">Skills Wanted (comma-separated)</label>
+                  <input type="text" id="prof-wanted" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile &amp; Refresh Matches</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Campus Peers Directory</h3>
+                <select id="peers-branch-filter" class="input-sm">
+                  <option value="All">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="ECE">ECE</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Design">Design</option>
+                  <option value="Commerce">Commerce</option>
+                </select>
+              </div>
+              <div id="peers-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Right Workflow Bot Panel -->
+    <aside class="bot-panel" id="bot-panel">
+      <div class="bot-header">
+        <div>
+          <div class="bot-title-row">
+            <strong>🤖 SkillSwap Bot</strong>
+            <span class="bot-status-pill" id="bot-api-status">READY</span>
+          </div>
+          <span class="muted small-text">Automated matching, tagging &amp; reminders</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs" id="close-bot-btn">✕</button>
+      </div>
+
+      <div class="bot-scroll">
+        <div class="bot-section">
+          <span class="bot-eyebrow">ACTIVE ALERTS</span>
+          <div id="bot-alerts-list" class="stack-list"></div>
+        </div>
+
+        <div class="bot-section">
+          <span class="bot-eyebrow">ASK ASSISTANT</span>
+          <div class="bot-quick-prompts">
+            <button type="button" class="chip-btn js-bot-prompt" data-q="Match me with the best peer mentor">Match mentor</button>
+            <button type="button" class="chip-btn js-bot-prompt" data-q="How can I earn credits fast?">Earn credits</button>
+            <button type="button" class="chip-btn js-bot-prompt" data-q="Summarize my upcoming sessions">My sessions</button>
+          </div>
+          <form id="bot-ask-form" class="bot-ask-form">
+            <input type="text" id="bot-question-input" placeholder="Ask about mentors, credits, notes..." required />
+            <button type="submit" class="btn btn-primary btn-xs">Ask</button>
+          </form>
+          <div id="bot-reply-box" class="bot-reply-box hidden"></div>
+        </div>
+
+        <div class="bot-section">
+          <span class="bot-eyebrow">WORKFLOW AUTOMATION RULES</span>
+          <div id="bot-rules-list" class="stack-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+  <!-- Modal: New Community Post -->
+  <div class="modal-backdrop hidden" id="modal-new-post">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Community Post</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-new-post">✕</button>
+      </div>
+      <form id="new-post-form" class="stack-form">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="post-community-select">Channel</label>
+            <select id="post-community-select"></select>
+          </div>
+          <div class="field">
+            <label for="post-type-select">Post Type</label>
+            <select id="post-type-select">
+              <option value="help_request">Help Request</option>
+              <option value="discussion">Study Discussion</option>
+              <option value="session_offer">Session Offer</option>
+              <option value="resource_share">Resource Share</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="post-title-input">Title</label>
+          <input type="text" id="post-title-input" required placeholder="Need help with..." />
+        </div>
+        <div class="field">
+          <label for="post-body-input">Details</label>
+          <textarea id="post-body-input" rows="4" required placeholder="Explain what you're working on or offering..."></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="post-tags-input">Tags (comma-separated)</label>
+            <input type="text" id="post-tags-input" placeholder="DSA, Graphs" />
+          </div>
+          <div class="field">
+            <label for="post-bounty-input">Optional Credit Bounty</label>
+            <input type="number" id="post-bounty-input" min="0" max="50" value="0" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-new-post">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Community Channel -->
+  <div class="modal-backdrop hidden" id="modal-new-community">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Year / Branch / Skill Hub</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-new-community">✕</button>
+      </div>
+      <form id="new-community-form" class="stack-form">
+        <div class="field">
+          <label for="comm-name-input">Channel Name</label>
+          <input type="text" id="comm-name-input" required placeholder="e.g. ECE — Year 2 Signals" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="comm-scope-select">Scope</label>
+            <select id="comm-scope-select">
+              <option value="branch_year">Year &amp; Branch</option>
+              <option value="branch">Department Wide</option>
+              <option value="skill_hub">Cross-Branch Skill Hub</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="comm-branch-select">Branch</label>
+            <select id="comm-branch-select">
+              <option value="All">All</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Design">Design</option>
+              <option value="Commerce">Commerce</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="comm-year-select">Academic Year</label>
+          <select id="comm-year-select">
+            <option value="All">All</option>
+            <option value="Year 1">Year 1</option>
+            <option value="Year 2">Year 2</option>
+            <option value="Year 3">Year 3</option>
+            <option value="Year 4+">Year 4+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="comm-desc-input">Description</label>
+          <textarea id="comm-desc-input" rows="3" required placeholder="What should peers collaborate on here?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-new-community">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Offer Skill Listing -->
+  <div class="modal-backdrop hidden" id="modal-new-listing">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Offer a Peer Learning Skill</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-new-listing">✕</button>
+      </div>
+      <form id="new-listing-form" class="stack-form">
+        <div class="field">
+          <label for="list-title-input">Session Title</label>
+          <input type="text" id="list-title-input" required placeholder="e.g. Intro to SolidWorks Assemblies" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="list-skill-input">Primary Skill Tag</label>
+            <input type="text" id="list-skill-input" required placeholder="e.g. SolidWorks & CAD" />
+          </div>
+          <div class="field">
+            <label for="list-format-select">Format</label>
+            <select id="list-format-select">
+              <option value="1-on-1 Live">1-on-1 Live</option>
+              <option value="Code/Portfolio Review">Code/Portfolio Review</option>
+              <option value="Group Workshop">Group Workshop</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="list-duration-input">Duration (mins)</label>
+            <input type="number" id="list-duration-input" min="15" max="180" value="45" />
+          </div>
+          <div class="field">
+            <label for="list-cost-input">Credit Rate (cr)</label>
+            <input type="number" id="list-cost-input" min="5" max="100" value="15" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="list-availability-input">Availability Window</label>
+          <input type="text" id="list-availability-input" value="Weekdays 7–9 PM" />
+        </div>
+        <div class="field">
+          <label for="list-desc-input">What Peers Will Learn</label>
+          <textarea id="list-desc-input" rows="3" required placeholder="Outline topics covered and prerequisites..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-new-listing">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Skill Offer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Book Session -->
+  <div class="modal-backdrop hidden" id="modal-book-session">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Book Peer Session (Escrow Hold)</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-book-session">✕</button>
+      </div>
+      <form id="book-session-form" class="stack-form">
+        <input type="hidden" id="book-listing-id" />
+        <div class="escrow-banner">
+          <strong id="book-session-title">Session Topic</strong>
+          <span class="muted small-text" id="book-session-mentor">with Mentor • 15 cr held in escrow</span>
+        </div>
+        <div class="field">
+          <label for="book-when-input">Preferred Date &amp; Time</label>
+          <input type="text" id="book-when-input" required value="2026-12-12 19:00" />
+        </div>
+        <div class="field">
+          <label for="book-notes-input">Learning Goal / Agenda</label>
+          <textarea id="book-notes-input" rows="3" placeholder="Share specific questions or repo links..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-book-session">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Booking &amp; Hold Credits</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Submit Library Resource -->
+  <div class="modal-backdrop hidden" id="modal-new-library">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Submit to Student Library (+10 cr)</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-new-library">✕</button>
+      </div>
+      <form id="new-library-form" class="stack-form">
+        <div class="field">
+          <label for="lib-title-input">Resource Title</label>
+          <input type="text" id="lib-title-input" required placeholder="e.g. Operating Systems Deadlock & Scheduling Notes" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="lib-type-input">Resource Type</label>
+            <select id="lib-type-input">
+              <option value="Notes">Notes</option>
+              <option value="Cheat Sheet">Cheat Sheet</option>
+              <option value="Project Template">Project Template</option>
+              <option value="Past Paper">Past Paper</option>
+              <option value="Curated Link">Curated Link</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lib-subject-input">Subject / Course</label>
+            <input type="text" id="lib-subject-input" required placeholder="e.g. Operating Systems" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="lib-branch-input">Branch</label>
+            <select id="lib-branch-input">
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Design">Design</option>
+              <option value="Commerce">Commerce</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lib-year-input">Academic Year</label>
+            <select id="lib-year-input">
+              <option value="Year 1">Year 1</option>
+              <option value="Year 2">Year 2</option>
+              <option value="Year 3">Year 3</option>
+              <option value="Year 4+">Year 4+</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lib-content-input">Notes Content or Resource URL</label>
+          <textarea id="lib-content-input" rows="4" required placeholder="Paste markdown study notes, key formulas, or link to PDF/GitHub..."></textarea>
+        </div>
+        <div class="bot-autotag-bar">
+          <button type="button" class="btn btn-secondary btn-xs" id="bot-autotag-btn">✨ Auto-Tag &amp; Summarize with Bot</button>
+          <span class="muted small-text" id="bot-autotag-status">Optional: auto-fills summary &amp; tags</span>
+        </div>
+        <div class="field">
+          <label for="lib-summary-input">Short Summary</label>
+          <input type="text" id="lib-summary-input" placeholder="Auto-generated if left blank" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="lib-tags-input">Tags (comma-separated)</label>
+            <input type="text" id="lib-tags-input" placeholder="Auto-tagged if left blank" />
+          </div>
+          <div class="field">
+            <label for="lib-cost-input">Unlock Cost (0 = Free)</label>
+            <input type="number" id="lib-cost-input" min="0" max="30" value="0" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-new-library">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Resource (+10 cr)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Library Reader -->
+  <div class="modal-backdrop hidden" id="modal-read-library">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="read-lib-title">Resource</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modal-read-library">✕</button>
+      </div>
+      <div id="read-lib-meta" class="muted small-text" style="margin-bottom:0.75rem;"></div>
+      <pre id="read-lib-content" class="resource-reader"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="modal-read-library">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
